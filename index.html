@@ -47,6 +47,24 @@ p{margin:0}
 .chk{flex:none;width:28px;height:28px;border-radius:14px;background:#1B64DA;display:flex;align-items:center;justify-content:center}
 .big{width:64px;height:64px;border-radius:32px;background:#3182F6;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
 .oval{width:260px;height:340px;border:4px solid #3182F6;border-radius:130px;background:#2B3440;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;margin:0 auto}
+.oval{position:relative}
+.scan{position:absolute;inset:0;pointer-events:none;display:none}
+.scan.on{display:block}
+.scan .sweep{position:absolute;left:0;right:0;top:4%;height:3px;background:linear-gradient(90deg,transparent,#5AA0FF,transparent);box-shadow:0 0 14px 4px rgba(49,130,246,.65);animation:sweep 1.7s ease-in-out forwards}
+@keyframes sweep{0%{top:4%;opacity:0}12%{opacity:1}100%{top:94%;opacity:.9}}
+.scan .bx{position:absolute;border:2px solid rgba(125,180,255,.85);border-radius:22px;opacity:0;animation:fadein .5s ease-out .2s forwards}
+.scan .pt{position:absolute;width:34px;height:20px;margin:-10px 0 0 -17px;border:2px solid #7DB4FF;border-radius:6px;opacity:0;animation:pt .45s ease-out forwards}
+.scan .pt::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:3px;background:#fff}
+.scan .pt.w{width:46px;margin-left:-23px}
+.scan .p1{animation-delay:.55s}.scan .p2{animation-delay:.8s}.scan .p3{animation-delay:1.1s}.scan .p4{animation-delay:1.4s}
+@keyframes pt{0%{opacity:0;transform:scale(1.7)}100%{opacity:1;transform:scale(1)}}
+@keyframes fadein{to{opacity:1}}
+.scan.cam .bx{top:20%;left:18%;right:18%;bottom:14%}
+.scan.cam .p1{left:36%;top:41%}.scan.cam .p2{left:64%;top:41%}.scan.cam .p3{left:50%;top:56%}.scan.cam .p4{left:50%;top:70%}
+.scan.sil .bx{top:50%;left:30%;right:30%;bottom:12%;border-radius:16px}
+.scan.sil .pt{width:20px;height:12px;margin:-6px 0 0 -10px;border-radius:4px}.scan.sil .pt.w{width:28px;margin-left:-14px}
+.scan.sil .p1{left:43%;top:60%}.scan.sil .p2{left:57%;top:60%}.scan.sil .p3{left:50%;top:65.5%}.scan.sil .p4{left:50%;top:71%}
+.btn:disabled{opacity:.45}
 .oval video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
 .kv{display:flex;justify-content:space-between;gap:16px;padding:8px 0;font-size:15px;line-height:22px}
 .kv span:first-child{color:#6B7684;flex:none}.kv span:last-child{text-align:right;font-weight:700}
@@ -102,6 +120,14 @@ const rnd=()=>Array.from({length:6},()=>Math.floor(Math.random()*16).toString(16
 
 /* ---------- camera ---------- */
 function stopCam(){ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null} const v=$('#cam'); if(v){v.srcObject=null} S.camOn=false }
+function runScan(after){
+ if(S.busy) return; S.busy=true;
+ const sc=$('#scan'); if(sc){ sc.className='scan on '+(S.camOn?'cam':'sil') }
+ document.querySelectorAll('#screen .btn').forEach(b=>b.disabled=true);
+ setMsg('얼굴을 찾고 있어요…');
+ S._m=setTimeout(()=>setMsg('눈 · 코 · 입 위치를 확인하고 있어요…'),1000);
+ S._scan=setTimeout(()=>{ S.busy=false; after() },2500);
+}
 function setMsg(t){const e=$('#camMsg'); if(e) e.textContent=t}
 async function startCam(){
  if(!CAMERA){setMsg('카메라 없이 체험해요 · 실루엣 화면으로 진행해요');return}
@@ -128,7 +154,7 @@ function snapshot(){
 const devNote='<div class="devnote">이 화면은 매장 단말기 화면을 표현한 시연입니다. 실제로는 단말기 카메라로 진행돼요.</div>';
 const camScreen=(title,sub,label,act,back,note='')=>`<div class="scr dark">${bar(back).replace('class="ib"','class="ib" style="color:#fff"')}${note}
 <div class="body" style="text-align:center"><h1>${title}</h1><p class="sub">${sub}</p>
-<div class="oval" style="margin-top:24px"><video id="cam" playsinline muted autoplay></video><div id="sil" style="display:flex;align-items:flex-end">${SIL}</div></div>
+<div class="oval" style="margin-top:24px"><video id="cam" playsinline muted autoplay></video><div id="sil" style="display:flex;align-items:flex-end">${SIL}</div><div id="scan" class="scan"><div class="bx"></div><div class="sweep"></div><span class="pt p1"></span><span class="pt p2"></span><span class="pt p3"></span><span class="pt w p4"></span></div></div>
 <div style="margin-top:16px"><span class="chip" style="background:#333D4B;color:#fff">실제 사람인지 확인해요</span></div>
 <p id="camMsg" class="cap" style="margin-top:12px;color:#D1D6DB"></p></div>
 ${foot(btn(label,act))}</div>`;
@@ -242,7 +268,7 @@ ${foot((S.gymReq?`<div class="card" style="background:#E8F3FF;display:flex;gap:1
 
 /* ---------- engine ---------- */
 function render(){ $('#screen').innerHTML=screens[S.screen](); }
-function go(n){ stopCam(); S.screen=n; render(); if(n==='register'||n==='verify') startCam(); if(n==='checking') runCheck(); if(n==='making') runMake(); const sc=$('#screen').firstElementChild; if(sc){sc.classList.add('enter')} }
+function go(n){ clearTimeout(S._scan); clearTimeout(S._m); S.busy=false; stopCam(); S.screen=n; render(); if(n==='register'||n==='verify') startCam(); if(n==='checking') runCheck(); if(n==='making') runMake(); const sc=$('#screen').firstElementChild; if(sc){sc.classList.add('enter')} }
 function runSteps(done,first,gap,last){
  let i=0;
  const tick=()=>{ const e=$('#st'+i); if(e) e.classList.add('done'); i++; if(i<4) S._t=setTimeout(tick,gap); else S._t=setTimeout(done,last) };
@@ -256,10 +282,10 @@ function runMake(){ runSteps(()=>go('registerDone'),700,800,900); }
 function makeKey(f){ S.old=S.key; S.ver+=1; S.salt=rnd(); S.key=hash(f.map(v=>Math.round(v*10)).join(',')+S.salt); S.tmp=f; S.registered=true; }
 const A={
  go:a=>go(a), startRegister(){S.mode='register';go('register')}, reissue(){S.sheet=null;S.mode='reissue';go('register')}, reissueDash(){S.mode='reissue';go('register')},
- capture(){ const f=snapshot(); stopCam(); makeKey(f); go('making') },
+ capture(){ const f=snapshot(); runScan(()=>{ stopCam(); makeKey(f); go('making') }) },
  finishRegister(){ S.tmp=null; S.notif=S.mode==='register'; S.mode='register'; go('home'); toast(S.notif?'매장에서 결제 요청이 왔어요':'새 키로 바꿨어요') },
  startPay(){S.notif=true;go('payReq')}, scen(a){S.scenario=a;render()},
- verifyShot(){ snapshot(); stopCam(); go('checking') },
+ verifyShot(){ snapshot(); runScan(()=>{ stopCam(); go('checking') }) },
  finishPay(){ S.sheet=null; S.notif=false; go('home'); toast('이제 홈에서 다른 기능을 둘러보세요') },
  cancelPay(){ S.notif=false; go('home'); toast('결제를 취소했어요') },
  approve(){S.sheet='ok';render()}, deny(){S.sheet='denied';render()}, closeSheet(){S.sheet=null;render()}, laterDenied(){S.sheet=null;S.notif=false;go('home');toast('결제는 취소됐어요. 얼굴 키는 내 얼굴정보에서 바꿀 수 있어요')},
