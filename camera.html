@@ -117,8 +117,8 @@ const ic=(n,s=24,c='currentColor',w=2)=>`<svg aria-hidden="true" width="${s}" he
 const SIL='<svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 252 332" preserveAspectRatio="xMidYMax slice" style="display:block"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B6678"/><stop offset="1" stop-color="#3A4453"/></linearGradient></defs><path d="M10 332C22 270 76 244 126 244s104 26 116 88z" fill="#3A4453"/><path d="M104 206v44q22 14 44 0v-44z" fill="#4A5566"/><ellipse cx="126" cy="146" rx="56" ry="70" fill="url(#sg)"/></svg>';
 const SCEN={
  normal:{name:'평소와 같은 결제',level:0,shop:'OO카페',amt:'4,500원',why:'신호 없음'},
- caution:{name:'조금 다른 결제',level:1,shop:'롯데마트 잠실점',amt:'120,000원',why:'평소보다 큰 금액'},
- danger:{name:'많이 다른 결제',level:2,shop:'롯데마트 잠실점',amt:'800,000원',why:'얼굴을 다시 등록한 직후의 결제이고, 휴대폰 위치와 결제 위치가 다릅니다'}
+ caution:{name:'조금 다른 결제',level:1,shop:'OO마트',amt:'120,000원',why:'평소보다 큰 금액'},
+ danger:{name:'많이 다른 결제',level:2,shop:'OO백화점',amt:'800,000원',why:'얼굴을 다시 등록한 직후의 결제이고, 휴대폰 위치와 결제 위치가 다릅니다'}
 };
 const S={screen:'home',registered:false,paid:false,notif:false,ver:0,salt:'',key:'',old:'',mode:'register',scenario:'danger',sheet:null,pending:null,gymReq:false,reqs:{},tmp:null,camOn:false,
  t:{model:true,loc:true,gym:true,hall:true,hotel:true}};
@@ -172,7 +172,7 @@ const camScreen=(title,sub,label,act,back,note='')=>`<div class="scr dark">${bar
 <div style="margin-top:16px"><span class="chip" style="background:#333D4B;color:#fff">실제 사람인지 확인해요</span></div>
 <p id="camMsg" class="cap" style="margin-top:12px;color:#D1D6DB"></p></div>
 ${foot(btn(label,act))}</div>`;
-const sheetOk=`<div class="dim"></div><div class="sheet"><h2 style="font-size:24px;line-height:32px">결제가 승인됐어요</h2><p class="sub">롯데마트 잠실점 · 800,000원</p><div style="margin-top:24px">${btn('홈으로','finishPay')}</div></div>`;
+const sheetOk=`<div class="dim"></div><div class="sheet"><h2 style="font-size:24px;line-height:32px">결제가 승인됐어요</h2><p class="sub">OO백화점 · 800,000원</p><div style="margin-top:24px">${btn('홈으로','finishPay')}</div></div>`;
 const sheetDenied=`<div class="dim"></div><div class="sheet"><h2 style="font-size:24px;line-height:32px">결제를 취소했어요</h2><p class="sub">안전을 위해 아래 순서로 처리했어요</p>
 <div style="margin-top:12px">${['결제 취소','계정 잠금','얼굴 키 재발급 안내'].map(t=>`<div class="step done"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
 <p class="cap" style="margin-top:8px">내 얼굴이 쓰였을 수 있어서, 새 키로 바꾸길 권해요.</p>
@@ -209,7 +209,7 @@ const screens={
   return `<div class="scr"><div class="body" style="padding-top:64px"><div class="big">${ic('check',34,'#fff',3)}</div><h1>${re?'새 키로 바꿨어요':'얼굴 키가 만들어졌어요'}</h1>
 <div class="card" style="background:#F9FAFB;margin-top:20px;padding:12px 20px">${rows.map(t=>`<div class="step done" style="font-size:16px"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
 <div class="card" style="background:#F9FAFB;margin-top:12px;padding:14px 20px"><div class="kv"><span>뽑은 숫자 (시연용)</span><span>${f.slice(0,6).join(' · ')} …</span></div><div class="kv"><span>내 얼굴 키</span><span>${fmtKey(S.key)} · 규칙 #${S.ver}</span></div>
-<p class="cap" style="margin-top:6px">숫자는 시연용이에요. 실제 얼굴 특징값이 아니에요.</p></div></div>
+</div></div>
 ${foot(btn('확인','finishRegister'))}</div>`;
  },
  payReq(){
@@ -223,24 +223,24 @@ ${foot(btn('얼굴로 결제하기','go:verify'))}</div>`;
  making(){
   const L=['얼굴을 촬영했어요','얼굴을 숫자로 바꿨어요','얼굴 키를 만들었어요','원본 사진을 바로 지웠어요'];
   return `<div class="scr"><div class="body" style="padding-top:96px"><h1>얼굴 키를 만들고 있어요</h1><div class="steps" style="margin-top:20px">${L.map((t,i)=>`<div class="step" id="st${i}"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
-<p class="cap" style="margin-top:12px">시연용이에요. 실제 얼굴 특징값이 아니에요.</p></div></div>`;
+</div></div>`;
  },
  checking(){
   const L=['얼굴을 촬영했어요','같은 규칙으로 얼굴 키로 바꿨어요','저장된 얼굴 키와 비교했어요','촬영본을 바로 지웠어요'];
-  return `<div class="scr">${devNote}<div class="body" style="padding-top:80px"><h1>확인하고 있어요</h1><div class="steps" style="margin-top:20px">${L.map((t,i)=>`<div class="step" id="st${i}"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
-<p class="cap" style="margin-top:12px">시연용이에요. 실제 얼굴 인식은 하지 않아요.</p></div></div>`;
+  return `<div class="scr"><div class="body" style="padding-top:80px"><h1>확인하고 있어요</h1><div class="steps" style="margin-top:20px">${L.map((t,i)=>`<div class="step" id="st${i}"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
+</div></div>`;
  },
  paid(){
   const sc=SCEN[S.scenario],lv=sc.level;
   const pills=['정상','주의','위험'].map((t,i)=>`<span class="pill ${i===lv?'on':''}">${t}</span>`).join('');
   const caution=lv===1?`<div style="margin-top:24px"><div class="cap" style="margin-bottom:8px">결제 후 알림이 왔어요</div><div class="banner" style="cursor:default"><div class="n" style="font-size:17px;line-height:26px;font-weight:700">${sc.shop}에서 ${sc.amt}이 결제됐어요</div><div class="t15">본인 결제가 아니면 바로 취소하세요</div><div style="display:flex;gap:10px;margin-top:14px"><button class="btn soft" style="height:48px;font-size:16px" data-act="cancelPay">결제 취소하기</button><button class="btn gray" style="height:48px;font-size:16px" data-act="finishPay">본인 결제예요</button></div></div></div>`:'';
-  return `<div class="scr">${devNote}<div class="body" style="padding-top:56px"><div class="big">${ic('check',34,'#fff',3)}</div><h1>결제가 완료됐어요</h1><p class="sub">${sc.shop} · ${sc.amt}<br>얼굴 키로 확인했어요</p>
+  return `<div class="scr"><div class="body" style="padding-top:56px"><div class="big">${ic('check',34,'#fff',3)}</div><h1>결제가 완료됐어요</h1><p class="sub">${sc.shop} · ${sc.amt}<br>얼굴 키로 확인했어요</p>
 <div class="pills">${pills}</div><p class="cap" style="margin-top:10px">${lv===0?'이상 신호가 없어서 추가 확인 없이 1초 그대로 결제돼요':'약한 신호가 하나라 결제는 그대로, 결제 후 알림만 보내요'}</p>${caution}</div>
 ${lv===0?foot(btn('홈으로','finishPay')):''}</div>`;
  },
  hold(){
   const sc=SCEN.danger;
-  return `<div class="scr">${devNote}<div class="body" style="padding-top:56px"><div class="big" style="background:#E8F3FF">${ic('info',34,'#1B64DA',2.2)}</div><h1>결제가 잠시 보류됐어요</h1><p class="sub">${sc.shop} · ${sc.amt}<br>원래 쓰던 휴대폰으로 승인을 요청했어요</p>
+  return `<div class="scr"><div class="body" style="padding-top:56px"><div class="big" style="background:#E8F3FF">${ic('info',34,'#1B64DA',2.2)}</div><h1>결제가 잠시 보류됐어요</h1><p class="sub">${sc.shop} · ${sc.amt}<br>원래 쓰던 휴대폰으로 승인을 요청했어요</p>
 <div class="pills"><span class="pill">정상</span><span class="pill">주의</span><span class="pill on">위험</span></div>
 <div class="card" style="background:#E8F3FF;margin-top:20px;display:flex;gap:10px">${ic('info',22,'#1B64DA')}<div class="t15"><b style="color:#1B64DA">확인이 필요한 이유</b><br>${sc.why}</div></div></div>
 ${foot(btn('휴대폰 승인 화면 보기','go:approve'))}</div>`;
