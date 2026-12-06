@@ -64,6 +64,8 @@ p{margin:0}
 .tab.on{color:#1B64DA}
 #toast{position:absolute;left:24px;right:24px;top:20px;z-index:9;background:#191F28;color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:22px;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:none}
+.enter{animation:enter .3s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .devnote{flex:none;margin:10px 16px 0;padding:10px 14px;border-radius:12px;background:#FFF4E0;color:#7A4E00;font-size:13px;line-height:19px;font-weight:700;text-align:left}
 .banner{background:#fff;border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 4px 16px rgba(25,31,40,.12);width:100%;border:0;text-align:left;font:inherit;color:inherit;display:block}
 </style>
@@ -173,6 +175,11 @@ ${Object.entries(SCEN).map(([k,v])=>`<button class="opt ${S.scenario===k?'on':''
 ${foot(btn('얼굴로 결제하기','go:verify'))}</div>`;
  },
  verify(){ return camScreen('얼굴을 비춰 주세요','저장된 얼굴 키와 맞는지만 확인해요. 촬영본은 바로 지워요','얼굴 확인하기','verifyShot','payReq',devNote); },
+ making(){
+  const L=['얼굴을 촬영했어요','얼굴을 숫자로 바꿨어요','얼굴 키를 만들었어요','원본 사진을 바로 지웠어요'];
+  return `<div class="scr"><div class="body" style="padding-top:96px"><h1>얼굴 키를 만들고 있어요</h1><div style="margin-top:24px">${L.map((t,i)=>`<div class="step" id="st${i}"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
+<p class="cap" style="margin-top:12px">시연용이에요. 실제 얼굴 특징값이 아니에요.</p></div></div>`;
+ },
  checking(){
   const L=['얼굴을 촬영했어요','같은 규칙으로 얼굴 키로 바꿨어요','저장된 얼굴 키와 비교했어요','촬영본을 바로 지웠어요'];
   return `<div class="scr">${devNote}<div class="body" style="padding-top:80px"><h1>확인하고 있어요</h1><div style="margin-top:24px">${L.map((t,i)=>`<div class="step" id="st${i}"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
@@ -234,16 +241,21 @@ ${foot((S.gymReq?`<div class="card" style="background:#E8F3FF;display:flex;gap:1
 
 /* ---------- engine ---------- */
 function render(){ $('#screen').innerHTML=screens[S.screen](); }
-function go(n){ stopCam(); S.screen=n; render(); if(n==='register'||n==='verify') startCam(); if(n==='checking') runCheck(); }
-function runCheck(){
- const nxt=SCEN[S.scenario].level===2?'hold':'paid'; let i=0;
- const tick=()=>{ const e=$('#st'+i); if(e) e.classList.add('done'); i++; if(i<4) S._t=setTimeout(tick,520); else S._t=setTimeout(()=>{S.paid=true;go(nxt)},700) };
- S._t=setTimeout(tick,400);
+function go(n){ stopCam(); S.screen=n; render(); if(n==='register'||n==='verify') startCam(); if(n==='checking') runCheck(); if(n==='making') runMake(); const sc=$('#screen').firstElementChild; if(sc){sc.classList.add('enter')} }
+function runSteps(done,first,gap,last){
+ let i=0;
+ const tick=()=>{ const e=$('#st'+i); if(e) e.classList.add('done'); i++; if(i<4) S._t=setTimeout(tick,gap); else S._t=setTimeout(done,last) };
+ S._t=setTimeout(tick,first);
 }
+function runCheck(){
+ const nxt=SCEN[S.scenario].level===2?'hold':'paid';
+ runSteps(()=>{S.paid=true;go(nxt)},800,950,1100);
+}
+function runMake(){ runSteps(()=>go('registerDone'),700,800,900); }
 function makeKey(f){ S.old=S.key; S.ver+=1; S.salt=rnd(); S.key=hash(f.map(v=>Math.round(v*10)).join(',')+S.salt); S.tmp=f; S.registered=true; }
 const A={
  go:a=>go(a), startRegister(){S.mode='register';go('register')}, reissue(){S.sheet=null;S.mode='reissue';go('register')}, reissueDash(){S.mode='reissue';go('register')},
- capture(){ const f=snapshot(); stopCam(); makeKey(f); go('registerDone') },
+ capture(){ const f=snapshot(); stopCam(); makeKey(f); go('making') },
  finishRegister(){ S.tmp=null; S.notif=S.mode==='register'; S.mode='register'; go('home'); toast(S.notif?'매장에서 결제 요청이 왔어요':'새 키로 바꿨어요') },
  startPay(){S.notif=true;go('payReq')}, scen(a){S.scenario=a;render()},
  verifyShot(){ snapshot(); stopCam(); go('checking') },
