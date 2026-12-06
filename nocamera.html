@@ -61,9 +61,8 @@ p{margin:0}
 @keyframes fadein{to{opacity:1}}
 .scan.cam .bx{top:20%;left:18%;right:18%;bottom:14%}
 .scan.cam .p1{left:36%;top:41%}.scan.cam .p2{left:64%;top:41%}.scan.cam .p3{left:50%;top:56%}.scan.cam .p4{left:50%;top:70%}
-.scan.sil .bx{top:50%;left:30%;right:30%;bottom:12%;border-radius:16px}
-.scan.sil .pt{width:20px;height:12px;margin:-6px 0 0 -10px;border-radius:4px}.scan.sil .pt.w{width:28px;margin-left:-14px}
-.scan.sil .p1{left:43%;top:60%}.scan.sil .p2{left:57%;top:60%}.scan.sil .p3{left:50%;top:65.5%}.scan.sil .p4{left:50%;top:71%}
+.scan.sil .bx{top:17%;left:22%;right:22%;bottom:27%}
+.scan.sil .p1{left:40%;top:45.8%}.scan.sil .p2{left:60%;top:45.8%}.scan.sil .p3{left:50%;top:54%}.scan.sil .p4{left:50%;top:62.7%}
 .btn:disabled{opacity:.45}
 .oval video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
 .kv{display:flex;justify-content:space-between;gap:16px;padding:8px 0;font-size:15px;line-height:22px}
@@ -100,7 +99,7 @@ const I = {
  scan:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10v1M15 10v1M9.5 15c1.5 1 3.5 1 5 0"/>'
 };
 const ic=(n,s=24,c='currentColor',w=2)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" style="flex:none;fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round">${I[n]}</svg>`;
-const SIL='<svg aria-hidden="true" width="150" height="200" viewBox="0 0 120 160" style="fill:none;stroke:#6B7684;stroke-width:3;stroke-linecap:round"><circle cx="60" cy="62" r="28"/><path d="M12 150c4-34 24-50 48-50s44 16 48 50"/></svg>';
+const SIL='<svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 252 332" preserveAspectRatio="xMidYMax slice" style="display:block"><path d="M14 332C26 272 78 248 126 248s100 24 112 84z" fill="#3A4452"/><path d="M103 212v42q23 16 46 0v-42z" fill="#46515F"/><ellipse cx="68" cy="156" rx="8" ry="15" fill="#4A5565"/><ellipse cx="184" cy="156" rx="8" ry="15" fill="#4A5565"/><ellipse cx="126" cy="150" rx="58" ry="72" fill="#566274"/><path d="M66 142C60 82 92 58 126 58s66 24 60 84c-8-26-26-42-60-42s-52 16-60 42z" fill="#2C3541"/><path d="M88 134q13-7 26 0M138 134q13-7 26 0" stroke="#2C3541" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/><ellipse cx="101" cy="152" rx="8" ry="4.5" fill="#2C3541" opacity=".85"/><ellipse cx="151" cy="152" rx="8" ry="4.5" fill="#2C3541" opacity=".85"/><path d="M126 158l-7 24q7 5 14 0z" stroke="#46515F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M109 205q17 11 34 0" stroke="#46515F" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
 const SCEN={
  normal:{name:'평소와 같은 결제',level:0,shop:'OO카페',amt:'4,500원',why:'신호 없음'},
  caution:{name:'조금 다른 결제',level:1,shop:'롯데마트 잠실점',amt:'120,000원',why:'평소보다 큰 금액'},
@@ -154,7 +153,7 @@ function snapshot(){
 const devNote='<div class="devnote">이 화면은 매장 단말기 화면을 표현한 시연입니다. 실제로는 단말기 카메라로 진행돼요.</div>';
 const camScreen=(title,sub,label,act,back,note='')=>`<div class="scr dark">${bar(back).replace('class="ib"','class="ib" style="color:#fff"')}${note}
 <div class="body" style="text-align:center"><h1>${title}</h1><p class="sub">${sub}</p>
-<div class="oval" style="margin-top:24px"><video id="cam" playsinline muted autoplay></video><div id="sil" style="display:flex;align-items:flex-end">${SIL}</div><div id="scan" class="scan"><div class="bx"></div><div class="sweep"></div><span class="pt p1"></span><span class="pt p2"></span><span class="pt p3"></span><span class="pt w p4"></span></div></div>
+<div class="oval" style="margin-top:24px"><video id="cam" playsinline muted autoplay></video><div id="sil" style="display:flex;align-items:flex-end;width:100%;height:100%">${SIL}</div><div id="scan" class="scan"><div class="bx"></div><div class="sweep"></div><span class="pt p1"></span><span class="pt p2"></span><span class="pt p3"></span><span class="pt w p4"></span></div></div>
 <div style="margin-top:16px"><span class="chip" style="background:#333D4B;color:#fff">실제 사람인지 확인해요</span></div>
 <p id="camMsg" class="cap" style="margin-top:12px;color:#D1D6DB"></p></div>
 ${foot(btn(label,act))}</div>`;
