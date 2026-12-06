@@ -111,7 +111,7 @@ async function startCam(){
   const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
   if(S.screen!=='register'&&S.screen!=='verify'){st.getTracks().forEach(t=>t.stop());return}
   stream=st; const v=$('#cam'); v.srcObject=st; await v.play(); v.style.display='block'; const s=$('#sil'); if(s) s.style.display='none';
-  S.camOn=true; setMsg('카메라가 켜졌어요 · 사진은 저장하거나 보내지 않아요');
+  S.camOn=true; setMsg('카메라가 켜졌어요');
  }catch(e){S.camOn=false;setMsg('카메라를 쓸 수 없어요 · 실루엣으로 체험해요')}
 }
 function snapshot(){
@@ -135,7 +135,8 @@ ${foot(btn(label,act))}</div>`;
 const sheetOk=`<div class="dim"></div><div class="sheet"><h2 style="font-size:24px;line-height:32px">결제가 승인됐어요</h2><p class="sub">롯데마트 잠실점 · 800,000원</p><div style="margin-top:24px">${btn('홈으로','finishPay')}</div></div>`;
 const sheetDenied=`<div class="dim"></div><div class="sheet"><h2 style="font-size:24px;line-height:32px">결제를 취소했어요</h2><p class="sub">안전을 위해 아래 순서로 처리했어요</p>
 <div style="margin-top:12px">${['결제 취소','계정 잠금','얼굴 키 재발급 안내'].map(t=>`<div class="step done"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
-<div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">${btn('얼굴 키 재발급하기','reissue')}${btn('닫기','closeSheet','gray')}</div></div>`;
+<p class="cap" style="margin-top:8px">내 얼굴이 쓰였을 수 있어서, 새 키로 바꾸길 권해요.</p>
+<div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">${btn('얼굴 키 재발급하기','reissue')}${btn('나중에 하기','laterDenied','gray')}</div></div>`;
 const swRow=(k,name,sub,extra='')=>`<div class="row"><div class="grow"><div class="n">${name}</div><div class="cap">${sub}</div></div><button class="sw ${S.t[k]?'on':''}" role="switch" aria-checked="${S.t[k]}" aria-label="${name}" data-act="toggle:${k}"></button>${extra}</div>`;
 const SW={model:['모델 개선 학습을 끌까요?','결제는 그대로 쓸 수 있어요'],loc:['위치 정보 활용을 끌까요?','평소와 다른 결제는 위치 없이 다른 신호로만 알아채요'],gym:['OO헬스장 제공을 끌까요?','파기를 요청하고 더 이상 정보를 보내지 않아요']};
 const field=(l,v)=>`<div style="padding:16px 0;border-bottom:1px solid #F2F4F6"><div class="cap" style="margin-bottom:4px">${l}</div><div style="font-size:17px;line-height:26px;font-weight:700">${v}</div></div>`;
@@ -145,7 +146,7 @@ const screens={
   const sc=SCEN[S.scenario];
   const st=[['얼굴 키 만들기',S.registered],['결제 요청과 얼굴 확인',S.paid],['둘러보기',false]];
   const guide=`<div class="card" style="margin-bottom:12px"><div class="cap" style="margin-bottom:6px">체험 순서</div>${st.map((s,i)=>`<div class="step ${s[1]?'done':''}" style="padding:6px 0;font-size:16px"><span class="chk">${s[1]?ic('check',16,'#fff',3):`<span style="color:#fff;font-size:13px">${i+1}</span>`}</span>${s[0]}</div>`).join('')}</div>`;
-  const cta=!S.registered?`<button class="lcard" data-act="startRegister"><span class="ico">${ic('scan',28)}</span><div class="grow"><div class="t18">얼굴 키 만들기</div><div class="t15">얼굴을 한 번 비추면 키만 남기고 사진은 지워요</div></div>${ic('chev',22,'#6B7684')}</button>`:
+  const cta=!S.registered?`<button class="lcard" data-act="startRegister"><span class="ico">${ic('scan',28)}</span><div class="grow"><div class="t18">얼굴 키 만들기</div><div class="t15">얼굴을 한 번 비추면 얼굴 키가 만들어져요</div></div>${ic('chev',22,'#6B7684')}</button>`:
    (S.notif?`<button class="banner" data-act="go:payReq"><div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#6B7684"><span class="chip blue">결제 요청</span><span style="margin-left:auto">지금</span></div><div style="margin-top:10px;font-size:19px;line-height:27px;font-weight:800">매장에서 결제를 요청했어요</div><div class="t15">눌러서 확인해 주세요</div></button>`:
    `<button class="lcard" data-act="startPay"><span class="ico">${ic('card',28)}</span><div class="grow"><div class="t18">결제 요청 받기</div><div class="t15">매장에서 결제를 요청하는 상황을 체험해요</div></div>${ic('chev',22,'#6B7684')}</button>`);
   return `<div class="scr gray"><div class="bar" style="justify-content:space-between;padding:0 24px"><h1 style="font-size:26px;line-height:34px">홈</h1><span class="ib">${ic('bell',26)}</span></div>
@@ -160,11 +161,11 @@ const screens={
  },
  registerDone(){
   const re=S.mode==='reissue',f=S.tmp||[];
-  const rows=re?['이전 키는 폐기했어요','원본 사진은 바로 지웠어요','새 키만 저장했어요']:['원본 사진은 바로 지웠어요','얼굴 키만 저장했어요','언제든 새 키로 바꿀 수 있어요'];
+  const rows=re?['이전 키는 폐기했어요','새 키만 저장했어요','언제든 다시 바꿀 수 있어요']:['얼굴 키만 저장했어요','언제든 새 키로 바꿀 수 있어요','내 얼굴정보에서 직접 끌 수 있어요'];
   return `<div class="scr"><div class="body" style="padding-top:64px"><div class="big">${ic('check',34,'#fff',3)}</div><h1>${re?'새 키로 바꿨어요':'얼굴 키가 만들어졌어요'}</h1>
 <div class="card" style="background:#F9FAFB;margin-top:20px;padding:12px 20px">${rows.map(t=>`<div class="step done" style="font-size:16px"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
 <div class="card" style="background:#F9FAFB;margin-top:12px;padding:14px 20px"><div class="kv"><span>뽑은 숫자 (시연용)</span><span>${f.slice(0,6).join(' · ')} …</span></div><div class="kv"><span>내 얼굴 키</span><span>${fmtKey(S.key)} · 규칙 #${S.ver}</span></div>
-<p class="cap" style="margin-top:6px">숫자는 시연용이에요. 실제 얼굴 특징값이 아니고, 사진은 이미 지워졌어요.</p></div></div>
+<p class="cap" style="margin-top:6px">숫자는 시연용이에요. 실제 얼굴 특징값이 아니에요.</p></div></div>
 ${foot(btn('확인','finishRegister'))}</div>`;
  },
  payReq(){
@@ -174,7 +175,7 @@ ${foot(btn('확인','finishRegister'))}</div>`;
 ${Object.entries(SCEN).map(([k,v])=>`<button class="opt ${S.scenario===k?'on':''}" data-act="scen:${k}"><span class="dot"></span><span><b style="font-size:16px">${v.name}</b><br><span class="cap">${v.shop} · ${v.amt}</span></span></button>`).join('')}</div>
 ${foot(btn('얼굴로 결제하기','go:verify'))}</div>`;
  },
- verify(){ return camScreen('얼굴을 비춰 주세요','저장된 얼굴 키와 맞는지만 확인해요. 촬영본은 바로 지워요','얼굴 확인하기','verifyShot','payReq',devNote); },
+ verify(){ return camScreen('얼굴을 비춰 주세요','저장된 얼굴 키와 맞는지 확인해요','얼굴 확인하기','verifyShot','payReq',devNote); },
  making(){
   const L=['얼굴을 촬영했어요','얼굴을 숫자로 바꿨어요','얼굴 키를 만들었어요','원본 사진을 바로 지웠어요'];
   return `<div class="scr"><div class="body" style="padding-top:96px"><h1>얼굴 키를 만들고 있어요</h1><div style="margin-top:24px">${L.map((t,i)=>`<div class="step" id="st${i}"><span class="chk">${ic('check',16,'#fff',3)}</span>${t}</div>`).join('')}</div>
@@ -189,7 +190,7 @@ ${foot(btn('얼굴로 결제하기','go:verify'))}</div>`;
   const sc=SCEN[S.scenario],lv=sc.level;
   const pills=['정상','주의','위험'].map((t,i)=>`<span class="pill ${i===lv?'on':''}">${t}</span>`).join('');
   const caution=lv===1?`<div style="margin-top:24px"><div class="cap" style="margin-bottom:8px">결제 후 알림이 왔어요</div><div class="banner" style="cursor:default"><div class="n" style="font-size:17px;line-height:26px;font-weight:700">${sc.shop}에서 ${sc.amt}이 결제됐어요</div><div class="t15">본인 결제가 아니면 바로 취소하세요</div><div style="display:flex;gap:10px;margin-top:14px"><button class="btn soft" style="height:48px;font-size:16px" data-act="cancelPay">결제 취소하기</button><button class="btn gray" style="height:48px;font-size:16px" data-act="finishPay">본인 결제예요</button></div></div></div>`:'';
-  return `<div class="scr">${devNote}<div class="body" style="padding-top:56px"><div class="big">${ic('check',34,'#fff',3)}</div><h1>결제가 완료됐어요</h1><p class="sub">${sc.shop} · ${sc.amt}<br>얼굴 키로 확인했고, 촬영본은 바로 지웠어요</p>
+  return `<div class="scr">${devNote}<div class="body" style="padding-top:56px"><div class="big">${ic('check',34,'#fff',3)}</div><h1>결제가 완료됐어요</h1><p class="sub">${sc.shop} · ${sc.amt}<br>얼굴 키로 확인했어요</p>
 <div class="pills">${pills}</div><p class="cap" style="margin-top:10px">${lv===0?'이상 신호가 없어서 추가 확인 없이 1초 그대로 결제돼요':'약한 신호가 하나라 결제는 그대로, 결제 후 알림만 보내요'}</p>${caution}</div>
 ${lv===0?foot(btn('홈으로','finishPay')):''}</div>`;
  },
@@ -261,7 +262,7 @@ const A={
  verifyShot(){ snapshot(); stopCam(); go('checking') },
  finishPay(){ S.sheet=null; S.notif=false; go('home'); toast('이제 홈에서 다른 기능을 둘러보세요') },
  cancelPay(){ S.notif=false; go('home'); toast('결제를 취소했어요') },
- approve(){S.sheet='ok';render()}, deny(){S.sheet='denied';render()}, closeSheet(){S.sheet=null;render()},
+ approve(){S.sheet='ok';render()}, deny(){S.sheet='denied';render()}, closeSheet(){S.sheet=null;render()}, laterDenied(){S.sheet=null;S.notif=false;go('home');toast('결제는 취소됐어요. 얼굴 키는 내 얼굴정보에서 바꿀 수 있어요')},
  toggle(k){ if(S.t[k]){S.pending=k}else{S.t[k]=true} render() }, cancelSheet(){S.pending=null;render()}, confirmOff(){S.t[S.pending]=false;S.pending=null;render()},
  requestGym(){S.gymReq=true;render()}, cancelAll(){go('done')},
  reset(){ stopCam(); Object.assign(S,{screen:'home',registered:false,paid:false,notif:false,ver:0,salt:'',key:'',old:'',mode:'register',scenario:'danger',sheet:null,pending:null,gymReq:false,tmp:null,t:{model:true,loc:true,gym:true}}); go('home') }
