@@ -107,7 +107,7 @@ const SCEN={
  danger:{name:'많이 다른 결제',level:2,shop:'롯데마트 잠실점',amt:'800,000원',why:'얼굴을 다시 등록한 직후의 결제이고, 휴대폰 위치와 결제 위치가 다릅니다'}
 };
 const S={screen:'home',registered:false,paid:false,notif:false,ver:0,salt:'',key:'',old:'',mode:'register',scenario:'danger',sheet:null,pending:null,gymReq:false,tmp:null,camOn:false,
- t:{model:true,loc:true,gym:true}};
+ t:{model:true,loc:true,gym:true,hall:true,hotel:true}};
 let stream=null;
 const $=s=>document.querySelector(s);
 const bar=(back,title='')=>`<div class="bar"><button class="ib" aria-label="뒤로" data-act="go:${back}">${ic('back',26)}</button>${title}</div>`;
@@ -164,7 +164,7 @@ const sheetDenied=`<div class="dim"></div><div class="sheet"><h2 style="font-siz
 <p class="cap" style="margin-top:8px">내 얼굴이 쓰였을 수 있어서, 새 키로 바꾸길 권해요.</p>
 <div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">${btn('얼굴 키 재발급하기','reissue')}${btn('나중에 하기','laterDenied','gray')}</div></div>`;
 const swRow=(k,name,sub,extra='')=>`<div class="row"><div class="grow"><div class="n">${name}</div><div class="cap">${sub}</div></div><button class="sw ${S.t[k]?'on':''}" role="switch" aria-checked="${S.t[k]}" aria-label="${name}" data-act="toggle:${k}"></button>${extra}</div>`;
-const SW={model:['모델 개선 학습을 끌까요?','결제는 그대로 쓸 수 있어요'],loc:['위치 정보 활용을 끌까요?','평소와 다른 결제는 위치 없이 다른 신호로만 알아채요'],gym:['OO헬스장 제공을 끌까요?','파기를 요청하고 더 이상 정보를 보내지 않아요']};
+const SW={model:['모델 개선 학습을 끌까요?','결제는 그대로 쓸 수 있어요'],loc:['위치 정보 활용을 끌까요?','평소와 다른 결제는 위치 없이 다른 신호로만 알아채요'],gym:['OO헬스장 제공을 끌까요?','파기를 요청하고 더 이상 정보를 보내지 않아요'],hall:['OO공연장 제공을 끌까요?','얼굴 입장을 쓸 수 없게 되고, 제공한 정보는 파기를 요청해요'],hotel:['OO호텔 제공을 끌까요?','체크인 본인확인에 얼굴을 쓸 수 없게 되고, 제공한 정보는 파기를 요청해요']};
 const field=(l,v)=>`<div style="padding:16px 0;border-bottom:1px solid #F2F4F6"><div class="cap" style="margin-bottom:4px">${l}</div><div style="font-size:17px;line-height:26px;font-weight:700">${v}</div></div>`;
 
 const screens={
@@ -242,6 +242,8 @@ ${foot(btn('예, 제가 결제합니다','approve')+btn('아니요, 본인이 �
 ${keyRow}${swRow('model','모델 개선 학습','내 얼굴 사진으로 인식 정확도를 높여요')}${swRow('loc','위치 정보 활용','평소와 다른 결제를 알아채는 데 써요')}
 <div style="height:12px;margin:12px -24px 0;background:#F2F4F6"></div><h2 style="margin-top:20px">다른 곳에 제공됐어요</h2>
 <div class="row"><button class="grow" style="border:0;background:none;text-align:left;font:inherit;padding:0" data-act="go:detail"><div class="n">OO헬스장</div><div class="cap">페이스패스 제휴사</div></button><button class="sw ${S.t.gym?'on':''}" role="switch" aria-checked="${S.t.gym}" aria-label="OO헬스장 제공" data-act="toggle:gym"></button><button class="ib" style="width:28px;color:#6B7684" aria-label="OO헬스장 자세히" data-act="go:detail">${ic('chev',20)}</button></div>
+${swRow('hall','OO공연장','얼굴 입장 제휴사','<span style="width:28px;flex:none"></span>')}
+${swRow('hotel','OO호텔','체크인 본인확인 제휴사','<span style="width:28px;flex:none"></span>')}
 <div class="row"><button class="grow" style="border:0;background:none;text-align:left;font:inherit;padding:0" data-act="go:detail2"><div class="n">행정안전부</div><div class="cap">모바일 신분증</div></button><span class="chip">즉시 파기됨</span><button class="ib" style="width:28px;color:#6B7684" aria-label="행정안전부 자세히" data-act="go:detail2">${ic('chev',20)}</button></div>
 <div style="text-align:center;margin-top:12px"><button class="ib" style="width:auto;padding:0 16px;font-size:17px;font-weight:700;color:#D92D3A" data-act="go:confirm">모두 해지하기</button></div></div>
 ${p?`<div class="dim"></div><div class="sheet"><h2 style="font-size:22px;line-height:30px">${SW[p][0]}</h2><p class="sub">${SW[p][1]}</p><div style="margin-top:24px;display:flex;gap:12px"><button class="btn gray" data-act="cancelSheet">취소</button><button class="btn" data-act="confirmOff">끄기</button></div></div>`:''}</div>`;
@@ -291,7 +293,7 @@ const A={
  approve(){S.sheet='ok';render()}, deny(){S.sheet='denied';render()}, closeSheet(){S.sheet=null;render()}, laterDenied(){S.sheet=null;S.notif=false;go('home');toast('결제는 취소됐어요. 얼굴 키는 내 얼굴정보에서 바꿀 수 있어요')},
  toggle(k){ if(S.t[k]){S.pending=k}else{S.t[k]=true} render() }, cancelSheet(){S.pending=null;render()}, confirmOff(){S.t[S.pending]=false;S.pending=null;render()},
  requestGym(){S.gymReq=true;render()}, cancelAll(){go('done')},
- reset(){ stopCam(); Object.assign(S,{screen:'home',registered:false,paid:false,notif:false,ver:0,salt:'',key:'',old:'',mode:'register',scenario:'danger',sheet:null,pending:null,gymReq:false,tmp:null,t:{model:true,loc:true,gym:true}}); go('home') }
+ reset(){ stopCam(); Object.assign(S,{screen:'home',registered:false,paid:false,notif:false,ver:0,salt:'',key:'',old:'',mode:'register',scenario:'danger',sheet:null,pending:null,gymReq:false,tmp:null,t:{model:true,loc:true,gym:true,hall:true,hotel:true}}); go('home') }
 };
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const [n,...r]=b.dataset.act.split(':'); if(A[n]) A[n](r.join(':')) });
 window.addEventListener('pagehide',stopCam);
