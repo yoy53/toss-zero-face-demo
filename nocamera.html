@@ -313,7 +313,7 @@ const A={
  cancelPay(){ S.notif=false; go('home'); toast('결제를 취소했어요') },
  approve(){S.sheet='ok';render()}, deny(){S.sheet='denied';render()}, closeSheet(){S.sheet=null;render()}, laterDenied(){S.sheet=null;S.notif=false;go('home');toast('결제는 취소됐어요. 얼굴 키는 내 얼굴정보에서 바꿀 수 있어요')},
  toggle(k){ if(S.t[k]){S.pending=k}else{S.t[k]=true} render() }, cancelSheet(){S.pending=null;render()}, confirmOff(){S.t[S.pending]=false;S.pending=null;render()},
- requestGym(){S.gymReq=true;render()}, req(k){S.reqs[k]=true;render()}, cancelAll(){go('done')},
+ requestGym(){S.gymReq=true;S.t.gym=false;render()}, req(k){S.reqs[k]=true;S.t[k]=false;render()}, cancelAll(){go('done')},
  reset(){ stopCam(); Object.assign(S,{screen:'home',registered:false,paid:false,notif:false,ver:0,salt:'',key:'',old:'',mode:'register',scenario:'danger',sheet:null,pending:null,gymReq:false,reqs:{},tmp:null,t:{model:true,loc:true,gym:true,hall:true,hotel:true}}); go('home') }
 };
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const [n,...r]=b.dataset.act.split(':'); if(A[n]) A[n](r.join(':')) });
